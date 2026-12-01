@@ -1,4 +1,5 @@
 import logging
+import re
 import time
 from pathlib import Path
 
@@ -95,6 +96,7 @@ def _crear_tablas_con_reintentos() -> bool:
                 conn.execute(text("SELECT 1"))
                 _migrar_esquema(conn)
             Base.metadata.create_all(bind=engine)
+            _asegurar_rls_postgres(engine)
             return True
         except exc.OperationalError as e:
             ultimo_error = e
@@ -175,6 +177,76 @@ def _migrar_esquema(conn):
             logger.warning(f"No se pudo confirmar la migración: {e}")
             resultado["detalle"] = f"{resultado['detalle']}; commit: {str(e)[:150]}"
     _ULTIMA_MIGRACION.update(resultado)
+    return resultado
+
+
+_IDENT_RE = re.compile(r"^[A-Za-z_][A-Za-z0-9_]*$")
+_ROLES_PUBLICOS_SUPABASE = frozenset({"anon", "authenticated"})
+
+
+def _asegurar_rls_postgres(motor) -> dict:
+    """Activa RLS y revoca privilegios públicos en PostgreSQL/Supabase.
+
+    Idempotente y best-effort: SQLAlchemy usa el rol dueño/``postgres`` (con
+    ``BYPASSRLS``), por lo que habilitar ``ENABLE ROW LEVEL SECURITY`` (sin
+    ``FORCE``) bloquea por completo la Data API pública (``anon`` y
+    ``authenticated``) sin afectar a la aplicación.
+    """
+    dialecto = getattr(getattr(motor, "dialect", None), "name", None)
+    if dialecto != "postgresql":
+        return {"skipped": True}
+
+    resultado: dict = {
+        "ok": False,
+        "tablas": [],
+        "roles_revocados": [],
+        "detalle": "",
+    }
+    try:
+        with motor.connect() as conn:
+            try:
+                filas_tablas = conn.execute(
+                    text("SELECT tablename FROM pg_tables WHERE schemaname = 'public'")
+                ).fetchall()
+                tablas = sorted(
+                    t for (t,) in filas_tablas if isinstance(t, str) and _IDENT_RE.match(t)
+                )
+
+                filas_roles = conn.execute(
+                    text("SELECT rolname FROM pg_roles WHERE rolname IN ('anon', 'authenticated')")
+                ).fetchall()
+                roles_publicos = sorted(
+                    r for (r,) in filas_roles if r in _ROLES_PUBLICOS_SUPABASE
+                )
+
+                for tabla in tablas:
+                    conn.execute(text(f'ALTER TABLE public."{tabla}" ENABLE ROW LEVEL SECURITY'))
+                    for rol in roles_publicos:
+                        conn.execute(text(f'REVOKE ALL ON TABLE public."{tabla}" FROM {rol}'))
+
+                for rol in roles_publicos:
+                    conn.execute(
+                        text(
+                            f"ALTER DEFAULT PRIVILEGES IN SCHEMA public REVOKE ALL ON TABLES FROM {rol}"
+                        )
+                    )
+
+                conn.commit()
+                resultado["ok"] = True
+                resultado["tablas"] = tablas
+                resultado["roles_revocados"] = roles_publicos
+            except Exception as e:  # noqa: BLE001 - nunca abortar el arranque
+                try:
+                    conn.rollback()
+                except Exception:  # noqa: BLE001
+                    pass
+                logger.warning(f"No se pudo asegurar RLS en PostgreSQL: {e}")
+                resultado["detalle"] = str(e)[:300]
+    except Exception as e:  # noqa: BLE001 - nunca abortar el arranque
+        logger.warning(f"No se pudo conectar para asegurar RLS en PostgreSQL: {e}")
+        resultado["detalle"] = str(e)[:300]
+
+    _ULTIMA_MIGRACION["rls"] = resultado
     return resultado
 
 

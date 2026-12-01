@@ -404,5 +404,106 @@ class TestLLMTemplatesYPII(unittest.TestCase):
         self.assertIn("exec gosu appuser python run_server.py", df)
 
 
+class TestPostgresRLS(unittest.TestCase):
+    def setUp(self):
+        import app.database as db_mod
+
+        self.db_mod = db_mod
+        self.orig_migracion = dict(db_mod._ULTIMA_MIGRACION)
+
+    def tearDown(self):
+        self.db_mod._ULTIMA_MIGRACION.clear()
+        self.db_mod._ULTIMA_MIGRACION.update(self.orig_migracion)
+
+    def test_sqlite_se_omite_sin_abrir_conexion(self):
+        engine = create_engine("sqlite://")
+        try:
+            res = self.db_mod._asegurar_rls_postgres(engine)
+            self.assertEqual(res, {"skipped": True})
+        finally:
+            engine.dispose()
+
+    def test_postgres_supabase_habilita_rls_y_revoca_roles_publicos(self):
+        sqls_ejecutados = []
+        conn = mock.MagicMock()
+
+        def fake_execute(stmt, *args, **kwargs):
+            s = str(stmt)
+            sqls_ejecutados.append(s)
+            res = mock.MagicMock()
+            if "FROM pg_tables" in s:
+                res.fetchall.return_value = [("users",), ("tutelas",)]
+            elif "FROM pg_roles" in s:
+                res.fetchall.return_value = [("anon",), ("authenticated",)]
+            return res
+
+        conn.execute.side_effect = fake_execute
+        motor = mock.MagicMock()
+        motor.dialect.name = "postgresql"
+        motor.connect.return_value.__enter__.return_value = conn
+
+        res = self.db_mod._asegurar_rls_postgres(motor)
+
+        self.assertTrue(res["ok"])
+        self.assertEqual(res["tablas"], ["tutelas", "users"])
+        self.assertEqual(res["roles_revocados"], ["anon", "authenticated"])
+        self.assertEqual(self.db_mod._ULTIMA_MIGRACION.get("rls"), res)
+
+        texto_sql = "\n".join(sqls_ejecutados)
+        self.assertIn('ALTER TABLE public."tutelas" ENABLE ROW LEVEL SECURITY', texto_sql)
+        self.assertIn('ALTER TABLE public."users" ENABLE ROW LEVEL SECURITY', texto_sql)
+        self.assertNotIn("FORCE ROW LEVEL SECURITY", texto_sql)
+        self.assertIn('REVOKE ALL ON TABLE public."tutelas" FROM anon', texto_sql)
+        self.assertIn('REVOKE ALL ON TABLE public."tutelas" FROM authenticated', texto_sql)
+        self.assertIn('REVOKE ALL ON TABLE public."users" FROM anon', texto_sql)
+        self.assertIn('REVOKE ALL ON TABLE public."users" FROM authenticated', texto_sql)
+        self.assertIn("ALTER DEFAULT PRIVILEGES IN SCHEMA public REVOKE ALL ON TABLES FROM anon", texto_sql)
+        self.assertIn("ALTER DEFAULT PRIVILEGES IN SCHEMA public REVOKE ALL ON TABLES FROM authenticated", texto_sql)
+        conn.commit.assert_called_once()
+
+    def test_postgres_sin_roles_supabase_solo_habilita_rls(self):
+        sqls_ejecutados = []
+        conn = mock.MagicMock()
+
+        def fake_execute(stmt, *args, **kwargs):
+            s = str(stmt)
+            sqls_ejecutados.append(s)
+            res = mock.MagicMock()
+            if "FROM pg_tables" in s:
+                res.fetchall.return_value = [("tutelas",)]
+            elif "FROM pg_roles" in s:
+                res.fetchall.return_value = []
+            return res
+
+        conn.execute.side_effect = fake_execute
+        motor = mock.MagicMock()
+        motor.dialect.name = "postgresql"
+        motor.connect.return_value.__enter__.return_value = conn
+
+        res = self.db_mod._asegurar_rls_postgres(motor)
+
+        self.assertTrue(res["ok"])
+        self.assertEqual(res["tablas"], ["tutelas"])
+        self.assertEqual(res["roles_revocados"], [])
+        texto_sql = "\n".join(sqls_ejecutados)
+        self.assertIn('ALTER TABLE public."tutelas" ENABLE ROW LEVEL SECURITY', texto_sql)
+        self.assertNotIn("REVOKE ALL", texto_sql)
+        conn.commit.assert_called_once()
+
+    def test_error_sql_hace_rollback_y_no_propaga(self):
+        conn = mock.MagicMock()
+        conn.execute.side_effect = RuntimeError("permiso denegado")
+        motor = mock.MagicMock()
+        motor.dialect.name = "postgresql"
+        motor.connect.return_value.__enter__.return_value = conn
+
+        res = self.db_mod._asegurar_rls_postgres(motor)
+
+        self.assertFalse(res["ok"])
+        self.assertIn("permiso denegado", res["detalle"])
+        conn.rollback.assert_called_once()
+        conn.commit.assert_not_called()
+
+
 if __name__ == "__main__":
     unittest.main()
