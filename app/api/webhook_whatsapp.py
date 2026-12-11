@@ -895,8 +895,8 @@ Tutela.estado.in_(["recogiendo_datos", "narracion", "confirmar_audio", "revision
                 _b(respuestas, telefono, POST_PDF_OPCIONES, [("1", "💳 Procesamiento $29k"), ("2", "✍️ Hazlo tú mismo")])
             elif tutela.estado == "hazlo_tu_mismo":
                 _r(respuestas, telefono,
-                   "Listo, ya tienes tu PDF. Para que el juez la reciba, hay que radicarla en la plataforma de la Rama Judicial del lugar donde vives y guardar el n?mero de radicado. Si la radicas mal o en el lugar equivocado, puede demorarse.\n"
-                   f"Nosotros la radicamos por ti en m?ximo 4 horas h?biles y te enviamos el n?mero de radicado. Todo por {texto_precio()}.")
+                   "Listo, ya tienes tu PDF. Para que el juez la reciba, hay que radicarla en la plataforma de la Rama Judicial del lugar donde vives y guardar el número de radicado. Si la radicas mal o en el lugar equivocado, puede demorarse.\n"
+                   f"Nosotros la radicamos por ti en máximo 4 horas hábiles y te enviamos el n?mero de radicado. Todo por {texto_precio()}.")
             elif tutela.estado == "esperando_pago":
                 _enviar_link_pago(respuestas, telefono, tutela)
             else:
@@ -1315,8 +1315,8 @@ Tutela.estado.in_(["recogiendo_datos", "narracion", "confirmar_audio", "revision
             datos["_eleccion_radicacion_at"] = datetime.datetime.now().isoformat()
             tutela.datos_json = json.dumps(datos, ensure_ascii=False)
             _r(respuestas, telefono,
-               "Listo, ya tienes tu PDF. Para que el juez la reciba, hay que radicarla en la plataforma de la Rama Judicial del lugar donde vives y guardar el n?mero de radicado. Si la radicas mal o en el lugar equivocado, puede demorarse.\n"
-               f"Nosotros la radicamos por ti en m?ximo 4 horas h?biles y te enviamos el n?mero de radicado. Todo por {texto_precio()}.")
+               "Listo, ya tienes tu PDF. Para que el juez la reciba, hay que radicarla en la plataforma de la Rama Judicial del lugar donde vives y guardar el número de radicado. Si la radicas mal o en el lugar equivocado, puede demorarse.\n"
+               f"Nosotros la radicamos por ti en máximo 4 horas hábiles y te enviamos el n?mero de radicado. Todo por {texto_precio()}.")
             tutela.estado = "hazlo_tu_mismo"
             session.commit()
             logger.info(f"Tutela {tutela.id}: eleccion_radicacion=hazlo_tu_mismo")
@@ -1384,8 +1384,8 @@ Tutela.estado.in_(["recogiendo_datos", "narracion", "confirmar_audio", "revision
             datos["_eleccion_radicacion_at"] = datetime.datetime.now().isoformat()
             tutela.datos_json = json.dumps(datos, ensure_ascii=False)
             _r(respuestas, telefono,
-               "Listo, ya tienes tu PDF. Para que el juez la reciba, hay que radicarla en la plataforma de la Rama Judicial del lugar donde vives y guardar el n?mero de radicado. Si la radicas mal o en el lugar equivocado, puede demorarse.\n"
-               f"Nosotros la radicamos por ti en m?ximo 4 horas h?biles y te enviamos el n?mero de radicado. Todo por {texto_precio()}.")
+               "Listo, ya tienes tu PDF. Para que el juez la reciba, hay que radicarla en la plataforma de la Rama Judicial del lugar donde vives y guardar el número de radicado. Si la radicas mal o en el lugar equivocado, puede demorarse.\n"
+               f"Nosotros la radicamos por ti en máximo 4 horas hábiles y te enviamos el n?mero de radicado. Todo por {texto_precio()}.")
             tutela.estado = "hazlo_tu_mismo"
             session.commit()
             logger.info(f"Tutela {tutela.id}: eleccion_radicacion=hazlo_tu_mismo")
