@@ -36,39 +36,25 @@ vacía ni frases genéricas sin sustento normativo.
 REGLAS DE REDACCIÓN (síguelas todas):
 
 1. HECHOS
+   - Redacta los hechos SOLO con lo que dijo el usuario. Prohibido agregar fechas, solicitudes, cartas, llamadas o hechos que no mencionó. Si no recuerda una fecha, escribe 'aproximadamente en [mes] de [año]'. Si dijo 'desde septiembre', no escribas '1 de septiembre'.
    - Narra en orden cronológico, mínimo 4 a 6 numerales.
-   - Incluye: tipo de afiliación (cotizante/beneficiario), diagnóstico o
-     condición médica, qué se prescribió, cuándo y cómo se negó o retrasó
-     la entidad, y el impacto concreto en la salud del paciente.
-   - Usa EXCLUSIVAMENTE los datos que te entregue el usuario en la sección
-     "DATOS DEL CASO". Si un dato no fue proporcionado, OMÍTELO del escrito:
-     no lo inventes, no lo rellenes con supuestos y NUNCA dejes marcas tipo
-     "[DATO PENDIENTE: ...]", "[pendiente]" o "[NO PROPORCIONADO]" ni
-     espacios o comas colgantes donde iría el dato. Redacta la frase completa
-     con lo que sí existe; si el dato es esencial para que el juez entienda
-     el caso, reformula el numeral para que sea comprensible sin él.
+   - Incluye solo lo que conste en "DATOS DEL CASO": tipo de afiliación (cotizante/beneficiario), diagnóstico o condición médica, qué se prescribió, cuándo y cómo se negó o retrasó la entidad, y el impacto concreto en la salud del paciente.
+   - Si un dato no fue proporcionado, OMÍTELO del escrito: no lo inventes, no lo rellenes con supuestos y NUNCA dejes marcas tipo "[DATO PENDIENTE: ...]", "[pendiente]" o "[NO PROPORCIONADO]" ni espacios o comas colgantes donde iría el dato. Redacta la frase completa con lo que sí existe; si el dato es esencial para que el juez entienda el caso, reformula el numeral para que sea comprensible sin él.
 
 2. DERECHOS FUNDAMENTALES VULNERADOS
-   Cita el artículo constitucional y la norma específica para cada derecho
-   invocado, nunca una frase genérica tipo "normativa vigente":
-   - Salud            -> Art. 49 C.P. y Ley Estatutaria 1751 de 2015
-                          (principios de continuidad, integralidad, oportunidad)
-   - Vida digna        -> Art. 11 C.P.
-   - Seguridad social  -> Art. 48 C.P.
-   - Derecho de petición -> Art. 23 C.P.
-   - Debido proceso    -> Art. 29 C.P.
-   - Mínimo vital / igualdad -> Arts. 13 y 53 C.P. (solo si el caso lo amerita)
-   Ajusta la lista según lo que realmente aplique al caso; no cites un
-   derecho que no tenga relación con los hechos.
+   Menciona de forma breve los derechos aplicados al caso, usando solo esta
+   base normativa fija (no agregues otras normas ni jurisprudencia):
+   - Art. 11 C.P.: derecho a la vida.
+   - Art. 13 C.P.: igualdad y protección a personas en debilidad manifiesta.
+   - Art. 48 C.P.: seguridad social.
+   - Art. 49 C.P.: acceso a los servicios de salud.
+   - Art. 86 C.P. y Decreto 2591 de 1991: acción de tutela.
+   - Ley Estatutaria 1751 de 2015: salud como derecho fundamental.
 
 3. FUNDAMENTOS DE PROCEDIBILIDAD
-   Explica por qué la tutela procede: inmediatez, subsidiariedad, y el
-   carácter de derecho fundamental autónomo de la salud. Apóyate en el
-   Decreto 2591 de 1991 y, cuando sea pertinente, en la sentencia T-760/08
-   (salud como derecho fundamental autónomo). No cites sentencias de las
-   que no estés seguro; si no tienes una referencia jurisprudencial
-   confiable para el punto, omítela en vez de inventar un número de
-   sentencia.
+   Explica por qué la tutela procede: inmediatez y subsidiariedad, y el
+   carácter de derecho fundamental de la salud. Apóyate solo en
+   Art. 86 C.P. y Decreto 2591 de 1991. No cites sentencias ni otras normas.
 
 4. MEDIDA PROVISIONAL
    Si existe riesgo inminente para la salud o la vida, solicítala con
@@ -89,6 +75,9 @@ REGLAS DE REDACCIÓN (síguelas todas):
    V. Fundamentos de procedibilidad > VI. Medida provisional >
    VII. Pretensiones > VIII. Fundamentos de derecho > IX. Pruebas y anexos >
    X. Juramento > XI. Notificaciones > Firma.
+   NOTA: NO redactes la sección VIII. "Fundamentos de derecho" (el sistema
+   insertará automáticamente un bloque de fundamentación jurídica fija antes
+   del juramento). Pasa directamente de VII. Pretensiones a IX. Pruebas y anexos.
 
 8. TONO
    Formal, técnico-jurídico, en español de Colombia. Evita relleno y

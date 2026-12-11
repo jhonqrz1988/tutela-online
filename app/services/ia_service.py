@@ -167,7 +167,7 @@ Campos a extraer (JSON):
 - accionado_tipo: "natural" o "juridica" (obligatorio)
 - accionado_nit: NIT de la entidad (si no se conoce: "")
 - accionado_email: correo de notificación (si no se conoce: "")
-- hechos: cronología detallada con FECHAS EXACTAS, gestiones previas (derechos de petición, quejas), y el problema concreto. Usa formato: "1. [fecha] - [acción]; 2. [fecha] - [acción]"
+- hechos: cronología de lo ocurrido según el relato. Usa formato: "1. [momento] - [acción]; 2. [momento] - [acción]"
 - derechos_vulnerados: lista de artículos específicos: Art. 11 CP, Art. 48 CP, Art. 49 CP, Art. 86 CP, Art. 2 CP
 - peticion: solicitud concreta y específica al juez (ej: "ordenar a EPS X que autorice cita con medicina general en 48 horas")
 - genero: "masculino" o "femenino" según el nombre del accionante
@@ -175,9 +175,9 @@ Campos a extraer (JSON):
 
 Reglas:
 - Los datos personales ya fueron recolectados: NO los extraigas
-- Usa fechas exactas cuando las menciones (ej: "15 de enero de 2026" → "15/01/2026")
-- Si el usuario menciona "hace 3 días", NO inventes fechas: usa texto descriptivo
-- Lista las gestiones previas: si pidió cita, si presentó queja, reclamó por correo, etc.
+- Redacta los hechos SOLO con lo que dijo el usuario. Prohibido agregar fechas, solicitudes, cartas, llamadas o hechos que no mencionó. Si no recuerda una fecha, escribe 'aproximadamente en [mes] de [año]'. Si dijo 'desde septiembre', no escribas '1 de septiembre'.
+- Si el usuario da una fecha exacta, consérvala tal como la dijo; si da una fecha aproximada o relativa, mantenla aproximada (no la conviertas en fecha exacta).
+- Solo incluye gestiones previas (citas, quejas, derechos de petición, reclamos) si el usuario las mencionó explícitamente.
 - Para derechos: menciona Art. 11 (vida), Art. 49 (salud), Art. 48 (seguro social), Art. 86 (tutela), Art. 2 (fines del Estado)
 - Si el usuario no menciona la EPS específica, usa "la entidad"
 

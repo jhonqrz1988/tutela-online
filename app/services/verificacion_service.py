@@ -54,44 +54,51 @@ def verificar_citas(citas_extraidas: list[dict], db_session: Session, vertical: 
     return {"validas": citas_validas, "pendientes_revision": citas_a_revisar}
 
 
-def fundamentacion_juridica_extra(citas_validas: list[dict]) -> str:
-    """Construye un anexo de fundamentación a partir de las citas verificadas.
+FUNDAMENTOS_LEGALES_FIJOS = """VIII. FUNDAMENTACIÓN JURÍDICA
 
-    Garantiza que el escrito siempre respalde jurídicamente el derecho
-    vulnerado con normativa real (Constitución, leyes, decretos y
-    jurisprudencia), aunque el texto de la IA haya quedado genérico.
+1. Art. 11 C.P.: derecho a la vida.
+2. Art. 13 C.P.: igualdad y protección a personas en debilidad manifiesta.
+3. Art. 48 C.P.: seguridad social.
+4. Art. 49 C.P.: acceso a los servicios de salud.
+5. Art. 86 C.P. y Decreto 2591 de 1991: acción de tutela.
+6. Ley Estatutaria 1751 de 2015: salud como derecho fundamental."""
+
+
+def fundamentacion_juridica_extra(citas_validas: list[dict]) -> str:
+    """Devuelve la fundamentación jurídica fija del documento.
+
+    Los fundamentos son fijos (no los genera la IA) para evitar citas
+    inventadas o incompletas. El parámetro se conserva por compatibilidad
+    con el flujo existente.
     """
-    if not citas_validas:
-        return ""
-    partes = []
-    for cita in citas_validas:
-        ref = cita.get("referencia", "")
-        resumen = cita.get("texto_resumen", "")
-        if not ref:
-            continue
-        partes.append(f"{ref}. {resumen}".strip())
-    if not partes:
-        return ""
-    bloque = "FUNDAMENTACIÓN JURÍDICA\n\n"
-    bloque += "El derecho invocado encuentra respaldo normativo en las siguientes\n"
-    bloque += "disposiciones, que se citan en los términos verificados:\n\n"
-    bloque += "\n\n".join(f"{i}. {p}" for i, p in enumerate(partes, 1))
-    return bloque
+    return FUNDAMENTOS_LEGALES_FIJOS
 
 
 def insertar_fundamentacion(texto_tutela: str, bloque: str) -> str:
-    """Inserta el bloque de fundamentación antes de la sección de JURAMENTO.
+    """Inserta el bloque de fundamentación fija antes de la sección de JURAMENTO.
 
-    Si el texto no tiene una sección de juramento, se anexa al final para no
-    romper la estructura (la firma queda a lo último).
+    Si el texto ya trae una sección de fundamentación generada por IA, la
+    reemplaza para garantizar que solo queden los fundamentos fijos.
+    Si no hay sección de juramento, se anexa al final.
     """
     if not bloque:
         return texto_tutela
-    lineas = texto_tutela.splitlines()
+
+    texto = texto_tutela
+    # Reemplaza cualquier sección previa de fundamentación jurídica (generada por IA)
+    patron = re.compile(
+        r"\n\s*(?:VIII\.?\s*)?(?:FUNDAMENTOS?\s+DE\s+DERECHO|FUNDAMENTACI[ÓO]N\s+JUR[ÍI]DICA)\s*\n.*?(?=\n\s*(?:IX\.|X\.|XI\.|\bJURAMENTO\b|\bPRUEBAS\b|\bNOTIFICACIONES\b|\bFIRMA\b))",
+        re.IGNORECASE | re.DOTALL,
+    )
+    texto, reemplazos = patron.subn("\n\n" + bloque + "\n", texto, count=1)
+    if reemplazos:
+        return texto.strip() + "\n"
+
+    lineas = texto.splitlines()
     for i, linea in enumerate(lineas):
         if re.search(r"juramento", linea, re.IGNORECASE):
-            return "\n".join(lineas[:i]) + "\n\n" + bloque + "\n\n" + "\n".join(lineas[i:])
-    return texto_tutela.rstrip() + "\n\n" + bloque
+            return "\n".join(lineas[:i]).rstrip() + "\n\n" + bloque + "\n\n" + "\n".join(lineas[i:])
+    return texto.rstrip() + "\n\n" + bloque
 
 
 def limpiar_texto_para_pdf(texto_tutela: str, citas_a_revisar: list[dict]) -> str:

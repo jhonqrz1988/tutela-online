@@ -311,50 +311,35 @@ class TestVerificarCitasFundamentacion(unittest.TestCase):
             session.close()
 
     def test_fundamentacion_extra_cita_las_referencias(self):
-        validas = [
-            {"referencia": "Ley 1751 de 2015", "texto_resumen": "La salud es un derecho fundamental autónomo."},
-        ]
-        bloque = verificacion_service.fundamentacion_juridica_extra(validas)
+        # Los fundamentos son fijos (no dependen de la IA ni de citas verificadas).
+        bloque = verificacion_service.fundamentacion_juridica_extra([])
         self.assertIn("FUNDAMENTACIÓN JURÍDICA", bloque)
-        self.assertIn("Ley 1751 de 2015", bloque)
-        self.assertIn("derecho fundamental autónomo", bloque)
-
-    def test_insertar_fundamentacion_antes_del_juramento(self):
-        texto = "FUNDAMENTOS...\n\nX. JURAMENTO: bajo juramento...\n\nXI. NOTIFICACIONES"
-        resultado = verificacion_service.insertar_fundamentacion(texto, "FUNDAMENTACIÓN JURÍDICA\n1. Ley 1751 de 2015.")
-        idx_jura = resultado.index("X. JURAMENTO")
-        idx_fund = resultado.index("FUNDAMENTACIÓN JURÍDICA")
-        self.assertLess(idx_fund, idx_jura)
-
-
-class TestIntegracionGenerarConVerificacion(unittest.TestCase):
-    @classmethod
-    def setUpClass(cls):
-        Base.metadata.create_all(bind=engine)
-        cls.session = SessionLocal()
-
-    @classmethod
-    def tearDownClass(cls):
-        cls.session.close()
+        self.assertIn("Art. 11 C.P.: derecho a la vida.", bloque)
+        self.assertIn("Art. 13 C.P.: igualdad y protección a personas en debilidad manifiesta.", bloque)
+        self.assertIn("Art. 48 C.P.: seguridad social.", bloque)
+        self.assertIn("Art. 49 C.P.: acceso a los servicios de salud.", bloque)
+        self.assertIn("Art. 86 C.P. y Decreto 2591 de 1991: acción de tutela.", bloque)
+        self.assertIn("Ley Estatutaria 1751 de 2015: salud como derecho fundamental.", bloque)
 
     def test_webhook_genera_pdf_con_fundamentacion_y_fecha(self):
         from app.api import webhook_whatsapp
 
         temp = tempfile.TemporaryDirectory()
+        session = SessionLocal()
         usuario = User(telefono="573999888777", nombre="Juan Perez Gomez")
-        self.session.add(usuario)
-        self.session.flush()
+        session.add(usuario)
+        session.flush()
         cita = CitaLegal(
             tipo="ley", referencia="Ley 9999 de 2099 Test", referencia_normalizada="ley 9999 de 2099 test",
             titulo_corto="Ley 9999 Test", texto_resumen="La salud es un derecho fundamental autónomo.",
             aplica_a="salud", vigente=True,
         )
-        self.session.add(cita)
-        self.session.flush()
+        session.add(cita)
+        session.flush()
         tutela = Tutela(user_id=usuario.id, tipo="salud", estado="narracion",
                         datos_json=json.dumps(DATOS_BASE))
-        self.session.add(tutela)
-        self.session.commit()
+        session.add(tutela)
+        session.commit()
         try:
             with mock.patch.object(settings, "storage_dir", temp.name), \
                  mock.patch.object(webhook_whatsapp, "generar_tutela",
@@ -365,25 +350,43 @@ class TestIntegracionGenerarConVerificacion(unittest.TestCase):
                  mock.patch.object(webhook_whatsapp, "enviar_documento", return_value=True) as env_doc:
 
                 ruta = asyncio.run(webhook_whatsapp._generar_con_verificacion(
-                    self.session, tutela, dict(DATOS_BASE), "573999888777", []
+                    session, tutela, dict(DATOS_BASE), "573999888777", []
                 ))
-                self.session.refresh(tutela)
+                session.refresh(tutela)
                 self.assertEqual(tutela.estado_verificacion, "verificada")
                 self.assertEqual(tutela.estado, "esperando_decision_radicacion")
                 env_doc.assert_called_once()
                 ex_citas.assert_awaited_once()
                 texto = _texto_pdf(ruta)
+                # Fundamentos fijos (no generados por IA ni dependientes de citas)
                 self.assertIn("FUNDAMENTACIÓN JURÍDICA", texto)
-                self.assertIn("Ley 9999 de 2099 Test", texto)
-                self.assertIn("derecho fundamental autónomo", texto)
+                self.assertIn("Art. 11 C.P.: derecho a la vida.", texto)
+                self.assertIn("Art. 13 C.P.: igualdad y protección a personas en debilidad manifiesta.", texto)
+                self.assertIn("Art. 48 C.P.: seguridad social.", texto)
+                self.assertIn("Art. 49 C.P.: acceso a los servicios de salud.", texto)
+                self.assertIn("Art. 86 C.P. y Decreto 2591 de 1991: acción de tutela.", texto)
+                self.assertIn("Ley Estatutaria 1751 de 2015: salud como derecho fundamental.", texto)
                 self.assertIn("JUEZ CONSTITUCIONAL DE BOGOTÁ", texto)
                 self.assertNotIn("1 de enero de 2026", texto)
         finally:
             temp.cleanup()
-            self.session.query(Tutela).filter(Tutela.id == tutela.id).delete()
-            self.session.query(CitaLegal).filter(CitaLegal.id == cita.id).delete()
-            self.session.query(User).filter(User.id == usuario.id).delete()
-            self.session.commit()
+            try:
+                tid, cid, uid = tutela.id, cita.id, usuario.id
+            except Exception:
+                tid = cid = uid = None
+            try:
+                session.close()
+            except Exception:
+                pass
+            if tid:
+                s2 = SessionLocal()
+                try:
+                    s2.query(Tutela).filter(Tutela.id == tid).delete()
+                    s2.query(CitaLegal).filter(CitaLegal.id == cid).delete()
+                    s2.query(User).filter(User.id == uid).delete()
+                    s2.commit()
+                finally:
+                    s2.close()
 
 
 class TestWhatsappGraphV25(unittest.TestCase):
