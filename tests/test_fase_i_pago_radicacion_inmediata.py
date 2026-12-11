@@ -241,10 +241,20 @@ class TestMensajeUnicoLinkPago(unittest.TestCase):
         session.commit()
         return user, tutela
 
-    async def _procesar(self, session, telefono, body):
+    async def _procesar(self, session, telefono, body, enviar_botones=None):
         with mock.patch.object(webhook_whatsapp, "enviar_texto", return_value=True), \
-             mock.patch.object(webhook_whatsapp, "enviar_botones", return_value=True):
+             mock.patch.object(webhook_whatsapp, "enviar_botones",
+                               enviar_botones or mock.Mock(return_value=True)):
             return await webhook_whatsapp.procesar_mensaje(session, telefono, body, 0, "", False)
+
+    def _assert_hazlo_tu_mismo_con_botones(self, enviar_botones):
+        """El mensaje 'Hazlo tú mismo' debe ir con botones para poder volver al pago."""
+        enviar_botones.assert_called_once()
+        _telefono, texto, botones = enviar_botones.call_args[0]
+        self.assertEqual(texto, webhook_whatsapp.MENSAJE_HAZLO_TU_MISMO)
+        self.assertIn("número de radicado", texto)
+        self.assertNotIn("n?mero", texto)
+        self.assertEqual([bid for bid, _titulo in botones], ["1", "2"])
 
     def test_radicar_va_directo_al_link_de_pago(self):
         """'radicar' omite la confirmación previa y salta a esperando_pago con el link."""
@@ -272,6 +282,61 @@ class TestMensajeUnicoLinkPago(unittest.TestCase):
         session.refresh(tutela)
 
         self.assertEqual(tutela.estado, "esperando_pago")
+        mensajes = resp.get("respuestas", [])
+        link = f"{settings.app_url}/pago/{tutela.id}"
+        self.assertTrue(any(link in m for m in mensajes), f"Debe contener el link de pago: {mensajes}")
+
+    def test_gratis_desde_decision_muestra_boton_para_volver_al_pago(self):
+        """Elegir 'Hazlo tú mismo' en la decisión post-PDF conserva el botón de pago."""
+        session = _nueva_sesion()
+        user, tutela = self._crear_tutela(session)
+        enviar_botones = mock.Mock(return_value=True)
+
+        asyncio.run(self._procesar(session, user.telefono, "2", enviar_botones))
+        session.refresh(tutela)
+
+        self.assertEqual(tutela.estado, "hazlo_tu_mismo")
+        datos = json.loads(tutela.datos_json or "{}")
+        self.assertEqual(datos.get("_eleccion_radicacion"), "hazlo_tu_mismo")
+        self._assert_hazlo_tu_mismo_con_botones(enviar_botones)
+
+    def test_gratis_desde_confirmar_pago_muestra_boton(self):
+        """Elegir 'Hazlo tú mismo' desde confirmar_pago también muestra el botón."""
+        session = _nueva_sesion()
+        user, tutela = self._crear_tutela(session, estado="confirmar_pago")
+        enviar_botones = mock.Mock(return_value=True)
+
+        asyncio.run(self._procesar(session, user.telefono, "2", enviar_botones))
+        session.refresh(tutela)
+
+        self.assertEqual(tutela.estado, "hazlo_tu_mismo")
+        self._assert_hazlo_tu_mismo_con_botones(enviar_botones)
+
+    def test_reanudar_con_hola_en_hazlo_tu_mismo_muestra_boton(self):
+        """Al retomar con 'hola' estando en hazlo_tu_mismo, el menú incluye botones."""
+        session = _nueva_sesion()
+        user, tutela = self._crear_tutela(session, estado="hazlo_tu_mismo")
+        enviar_botones = mock.Mock(return_value=True)
+
+        asyncio.run(self._procesar(session, user.telefono, "hola", enviar_botones))
+
+        self._assert_hazlo_tu_mismo_con_botones(enviar_botones)
+
+    def test_despues_de_gratis_el_boton_1_va_al_pago(self):
+        """Tras elegir gratis, tocar '1' (botón Procesen) va al link de pago."""
+        session = _nueva_sesion()
+        user, tutela = self._crear_tutela(session)
+
+        asyncio.run(self._procesar(session, user.telefono, "2"))
+        session.refresh(tutela)
+        self.assertEqual(tutela.estado, "hazlo_tu_mismo")
+
+        resp = asyncio.run(self._procesar(session, user.telefono, "1"))
+        session.refresh(tutela)
+
+        self.assertEqual(tutela.estado, "esperando_pago")
+        datos = json.loads(tutela.datos_json or "{}")
+        self.assertTrue(datos.get("_pago_post_gratis"))
         mensajes = resp.get("respuestas", [])
         link = f"{settings.app_url}/pago/{tutela.id}"
         self.assertTrue(any(link in m for m in mensajes), f"Debe contener el link de pago: {mensajes}")
