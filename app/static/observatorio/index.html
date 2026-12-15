@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Observatorio de tutelas de salud</title>
 <meta name="claude:search" content="Observatorio de datos públicos sobre tutelas de salud y reclamos contra EPS en Colombia. Muestra cifras de la Defensoría y la Supersalud con barras: motivos de tutela, EPS con más reclamos por afiliado, departamentos y evolución de quejas. Diseño azul oscuro con barras.">
-<meta property="og:title" content="En Colombia se pone una tutela de salud cada 1,7 minutos">
-<meta property="og:description" content="Qué EPS recibe más reclamos, por qué se tutela y dónde. Datos de la Defensoría y la Supersalud.">
+<meta property="og:title" content="6.500 reclamos de salud al día: así van las EPS a final de 2026">
+<meta property="og:description" content="Reclamos en Supersalud de octubre y noviembre de 2026, las entidades más tuteladas y por qué se tutela. Datos públicos con fuentes.">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800;900&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#F6F8FC,#0b1630);--ink:light-dark(#102048,#EAF1FF);--mut:light-dark(#4d5e86,#a9b9df);--card:light-dark(#fff,#13224a);--bar:#2864F5;--hot:#ff5c5c;--line:light-dark(#dbe4f7,#243663)}
@@ -43,15 +43,20 @@ h2{font-size:clamp(24px,3.6vw,32px);line-height:1.15;margin:0 0 6px;font-weight:
 <body>
 <div class="hero"><div class="w">
 <p class="k">Observatorio de tutelas de salud · TutelApp</p>
-<h1>En Colombia se pone una tutela de salud cada 1,7 minutos</h1>
-<p class="lead">En 2025 se presentaron cerca de 312.500 tutelas para reclamar servicios de salud, 17,9 % más que en 2024. La causa número uno: citas con especialistas que no llegan.</p>
+<h1>6.500 reclamos de salud al día</h1>
+<p class="lead">Entre el 1 de octubre y el 18 de noviembre de 2026, la Supersalud recibió 311.796 reclamos de pacientes con enfermedades priorizadas, y 82.578 seguían sin resolver. En 2026, Nueva EPS es la entidad más tutelada del país.</p>
 <div class="figs">
-<div class="fig"><b>312.500</b><span>tutelas de salud en 2025</span></div>
-<div class="fig"><b>+17,9 %</b><span>frente a 2024</span></div>
-<div class="fig"><b>549.908</b><span>reclamos ante la Supersalud solo en el primer trimestre de 2026</span></div>
+<div class="fig"><b>311.796</b><span>reclamos en 48 días (1-oct a 18-nov de 2026)</span></div>
+<div class="fig"><b>82.578</b><span>de esos reclamos seguían abiertos</span></div>
+<div class="fig"><b>76.279</b><span>tutelas contra Nueva EPS entre enero y julio de 2026</span></div>
 </div>
 </div></div>
 
+<section><div class="w">
+<h2>Las entidades más tuteladas en 2026</h2>
+<p class="src">Porcentaje de las 661.741 tutelas de todo tipo presentadas entre el 13 de enero y el 31 de julio de 2026. Fuente: Corte Constitucional, vía El Colombiano.</p>
+<div class="bars" id="tut26"></div>
+</div></section>
 <section><div class="w">
 <h2>Por qué se tutela: citas y medicamentos encabezan la lista</h2>
 <p class="src">Hechos invocados en tutelas de salud, 2025. Fuente: Defensoría del Pueblo.</p>
@@ -86,11 +91,13 @@ h2{font-size:clamp(24px,3.6vw,32px);line-height:1.15;margin:0 0 6px;font-weight:
 <div class="fuentes"><div class="w">
 <b>Fuentes</b>
 <ul>
+<li>Supersalud, reclamos del 1-oct al 18-nov de 2026 por 12 patologías priorizadas, vía <a href="https://www.vanguardia.com/colombia/2026/11/29/que-esta-pasando-con-la-entrega-de-medicamentos-supersalud-revela-cifras-de-reclamaciones/">Vanguardia, 29-nov-2026</a>.</li>
+<li>Corte Constitucional, tutelas del 13-ene al 31-jul de 2026 por entidad, vía <a href="https://www.elcolombiano.com/colombia/nueva-eps-lidero-tutelas-corte-constitucional-ultimos-meses-gobierno-petro-2026-GK40686527">El Colombiano, 4-sep-2026</a>.</li>
 <li>Defensoría del Pueblo, informe de tutelas 2025, vía <a href="https://consultorsalud.com/defensoria-alerta-por-aumento-de-tutelas-salud/">Consultorsalud, 23-abr-2026</a>.</li>
 <li>Supersalud, tasa de reclamos por EPS mar-2025 a feb-2026, vía <a href="https://www.portafolio.co/economia/gobierno/supersalud-revela-aumento-de-reclamos-y-expone-fallas-generalizadas-en-prestacion-de-servicios-492815">Portafolio, 27-abr-2026</a>.</li>
 <li>Supersalud, reclamos del primer trimestre 2024-2026, vía <a href="https://www.eltiempo.com/salud/datos-oficiales-muestran-que-las-intervenciones-de-la-supersalud-a-eps-no-frenaron-la-crisis-la-empeoraron-pqrd-estan-disparadas-y-en-cifras-record-3555797">El Tiempo, 14-may-2026</a>.</li>
 </ul>
-<p>Una tutela cada 1,7 minutos es un cálculo propio: 312.500 tutelas en los 525.600 minutos de un año.</p>
+<p>"6.500 al día" es un cálculo propio: 311.796 reclamos en 48 días. Las secciones de motivos y departamentos usan el último informe anual completo (2025).</p>
 </div></div>
 
 <script>
@@ -98,10 +105,11 @@ h2{font-size:clamp(24px,3.6vw,32px);line-height:1.15;margin:0 0 6px;font-weight:
 const motivos=[['Citas con especialistas',71455],['Medicamentos',63943],['Transporte y viáticos',57718],['Hospitalización',53317],['Tratamiento integral',47313],['Cirugías',44653]];
 const eps=[['Comfenalco Valle',653.04],['SOS',634.44],['Famisanar',590.22],['Capital Salud',580.88],['Compensar',498.14],['Salud Total',491.29],['Sura',477.61],['Savia Salud',453.72],['Sanitas',450.76],['Nueva EPS',442.13],['Capresoca',413.82],['Salud Mía',336.86],['Cajacopi',300.05],['Aliansalud',290.84],['Emssanar',285.06],['Coosalud',259.15],['Asmet Salud',224.71],['Mutual Ser',218.66]];
 const trend=[['2024',351724],['2025',519248],['2026',549908]];
+const tut26=[['Nueva EPS',11.5],['Secretarías de Movilidad y Tránsito',10.3],['Rama Judicial',5.3],['Unidad para las Víctimas',3.0],['IPS (clínicas y hospitales)',2.9]];
 const dep=[['Antioquia',55705],['Valle del Cauca',27971],['Bogotá',26372]];
 const f=(n,d)=>n.toLocaleString('es-CO',{maximumFractionDigits:d||0});
 function bars(id,rows,dec,hot){const m=Math.max(...rows.map(r=>r[1]));document.getElementById(id).innerHTML=rows.map(([k,v])=>`<div class="r${hot&&v>hot?' hot':''}"><span>${k}</span><div class="t"><i style="width:${(v/m*100).toFixed(1)}%"></i></div><span class="v">${f(v,dec)}</span></div>`).join('')}
-bars('motivos',motivos);bars('eps',eps,0,423.35);bars('trend',trend);bars('dep',dep);
+bars('tut26',tut26,1);document.querySelectorAll('#tut26 .v').forEach(e=>e.textContent+=' %');bars('motivos',motivos);bars('eps',eps,0,423.35);bars('trend',trend);bars('dep',dep);
 }
 </script>
 </body></html>

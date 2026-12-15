@@ -37,7 +37,7 @@ class TestPaginasTemporada(unittest.TestCase):
                 self.assertEqual(r.status_code, 200)
                 self.assertTrue(r.headers["content-type"].startswith("text/html"))
                 self.assertIn("Observatorio de tutelas de salud", r.text)
-                self.assertIn("En Colombia se pone una tutela de salud", r.text)
+                self.assertIn("6.500 reclamos de salud al día", r.text)
 
     def test_ruta_inexistente_404(self):
         self.assertEqual(self.client.get("/carta/no-existe").status_code, 404)
