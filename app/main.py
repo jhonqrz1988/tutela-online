@@ -190,13 +190,23 @@ async def pagina_privacidad():
 @app.get("/carta")
 @app.get("/carta/")
 async def pagina_carta():
-    return FileResponse(_CARTA_HTML, media_type="text/html; charset=utf-8")
+    # no-cache: paginas de temporada que cambian seguido; que el celular
+    # revalide siempre y no muestre una version vieja guardada.
+    return FileResponse(
+        _CARTA_HTML,
+        media_type="text/html; charset=utf-8",
+        headers={"Cache-Control": "no-cache, must-revalidate"},
+    )
 
 
 @app.get("/observatorio")
 @app.get("/observatorio/")
 async def pagina_observatorio():
-    return FileResponse(_OBSERVATORIO_HTML, media_type="text/html; charset=utf-8")
+    return FileResponse(
+        _OBSERVATORIO_HTML,
+        media_type="text/html; charset=utf-8",
+        headers={"Cache-Control": "no-cache, must-revalidate"},
+    )
 
 
 _GOOGLE_VERIFY_CONTENT = "google-site-verification: google06550146ee012678.html"

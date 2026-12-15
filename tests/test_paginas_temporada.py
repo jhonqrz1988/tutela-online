@@ -48,6 +48,15 @@ class TestPaginasTemporada(unittest.TestCase):
         self.assertEqual(r.headers.get("x-frame-options"), "DENY")
         # La CSP vigente ya permite Google Fonts + imágenes data: de la carta.
         self.assertIn("fonts.googleapis.com", r.headers.get("content-security-policy", ""))
+        # Sin cache: el celular debe revalidar y no mostrar una version vieja.
+        self.assertIn("no-cache", r.headers.get("cache-control", ""))
+
+    def test_carta_sin_preview_fija_en_movil(self):
+        # En movil la preview NO debe quedar fija (sticky tapaba el formulario
+        # al desplazar); en escritorio si va fija en su columna.
+        r = self.client.get("/carta/")
+        self.assertIn("@media(max-width:899px)", r.text)
+        self.assertIn(".prev{position:static}", r.text)
 
 
 if __name__ == "__main__":
