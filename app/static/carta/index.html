@@ -33,6 +33,12 @@ select:focus,input:focus,textarea:focus,button:focus-visible{outline:3px solid v
 .wa{background:#25D366;color:#063b1e}.dl{background:var(--blue);color:#fff}.ln{background:var(--ice);color:var(--navy)}
 .note{font-size:13px;color:#5a6b91;margin:0}
 .prev{position:sticky;top:16px}
+@media(max-width:899px){
+  .prev{top:8px;z-index:5;max-width:min(46vw,200px);background:var(--navy);border-radius:16px;padding:6px 6px 0;box-shadow:0 12px 34px #0009;transform-origin:top center;transition:transform .25s ease}
+  .prev canvas{border-radius:12px}
+  .prev p{display:none}
+  main:focus-within .prev{transform:scale(.62)}
+}
 .prev canvas{width:100%;height:auto;border-radius:18px;box-shadow:0 20px 60px #0008;display:block}
 .prev p{font-size:13px;color:#c9d6f5;text-align:center}
 footer{max-width:1100px;margin:0 auto;padding:0 18px 40px;color:#9fb2e0;font-size:13px}
