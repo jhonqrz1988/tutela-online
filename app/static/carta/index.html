@@ -83,7 +83,7 @@ let item=ITEMS[0];
 chips.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;item=b.dataset.t;otro.value='';chips.querySelectorAll('button').forEach(z=>z.setAttribute('aria-pressed',z===b));draw()});
 otro.addEventListener('input',()=>{chips.querySelectorAll('button').forEach(z=>z.setAttribute('aria-pressed',false));draw()});
 [eps,desde,firma].forEach(el=>el.addEventListener('input',draw));
-function wrap(t,max){const w=t.split(' '),L=[];let l='';for(const p of w){const s=l?l+' '+p:p;if(x.measureText(s).width>max&&l){L.push(l);l=p}else l=s}if(l)L.push(l);return L}
+function wrap(t,max){const words=String(t).split(/\s+/).filter(Boolean),L=[];let l='';const breakWord=(w)=>{let p=w;while(x.measureText(p).width>max&&p.length>1){let n=p.length;while(n>1&&x.measureText(p.slice(0,n)).width>max)n--;L.push(p.slice(0,n));p=p.slice(n)}return p};for(const w0 of words){let w=w0;if(x.measureText(w).width>max){if(l){L.push(l);l=''}w=breakWord(w);l=w;continue}const s=l?l+' '+w:w;if(x.measureText(s).width>max&&l){L.push(l);l=w}else l=s}if(l)L.push(l);return L}
 function rr(X,Y,W,H,r){x.beginPath();x.roundRect(X,Y,W,H,r)}
 function draw(){
 const W=1080,H=1920;
@@ -99,12 +99,32 @@ x.shadowColor='#0007';x.shadowBlur=50;x.shadowOffsetY=20;x.fillStyle='#fffdf6';r
 x.strokeStyle='#cfe0ff';x.lineWidth=2;for(let y=-400;y<520;y+=72){x.beginPath();x.moveTo(-400,y);x.lineTo(400,y);x.stroke()}
 x.strokeStyle='#ffb3b3';x.beginPath();x.moveTo(-370,-540);x.lineTo(-370,540);x.stroke();
 x.fillStyle='#102048';x.font='700 62px Kalam';x.fillText('Querido Niño Dios:',-340,-430);
-const what=(otro.value.trim()||item);
-const body=`Este año no te pido juguetes. Solo te pido que ${eps.value} me dé ${what}, que estoy esperando desde ${desde.value}.`;
-x.font='400 58px Kalam';let y=-330;for(const l of wrap(body,730)){x.fillText(l,-340,y);y+=76}
-y+=30;for(const l of wrap('Gracias, y que no se demore como la autorización.',730)){x.fillText(l,-340,y);y+=76}
-y+=30;x.fillStyle='#2864F5';x.font='700 54px Kalam';for(const l of wrap('P. D.: Si tú tampoco puedes, ya sé que existe la tutela.',730)){x.fillText(l,-340,y);y+=72}x.fillStyle='#102048';
-x.font='700 50px Kalam';x.textAlign='right';x.fillText(firma.value.trim()?'— '+firma.value.trim():'— Un paciente que sigue esperando',400,470);x.textAlign='left';
+const what0=(otro.value.trim()||item);
+let what=what0;
+const graciasText='Gracias, y que no se demore como la autorización.';
+const pdText='P. D.: Si tú tampoco puedes, ya sé que existe la tutela.';
+// Ajuste: el bloque nunca debe invadir la firma (baseline fija en y=470).
+let scale=1,bodyLines=[],graciasLines=[],pdLines=[];
+const buildBody=()=>`Este año no te pido juguetes. Solo te pido que ${eps.value} me dé ${what}, que estoy esperando desde ${desde.value}.`;
+const layout=()=>{
+  x.font=`400 ${58*scale}px Kalam`;
+  bodyLines=wrap(buildBody(),730);
+  graciasLines=wrap(graciasText,730);
+  x.font=`700 ${54*scale}px Kalam`;
+  pdLines=wrap(pdText,730);
+  const lh=76*scale,gap=30*scale,lhPd=72*scale;
+  return -330 + bodyLines.length*lh + gap + graciasLines.length*lh + gap + (pdLines.length-1)*lhPd;
+};
+while(layout()>405&&scale>0.72) scale=Math.max(0.72,scale-0.04);
+while(layout()>405&&what.length>24) what=what.slice(0,-8).trimEnd()+'…';
+const lhB=76*scale,gapY=30*scale,lhPd=72*scale;
+x.fillStyle='#102048';x.font=`400 ${58*scale}px Kalam`;let y=-330;for(const l of bodyLines){x.fillText(l,-340,y);y+=lhB}
+y+=gapY;for(const l of graciasLines){x.fillText(l,-340,y);y+=lhB}
+y+=gapY;x.fillStyle='#2864F5';x.font=`700 ${54*scale}px Kalam`;for(const l of pdLines){x.fillText(l,-340,y);y+=lhPd}x.fillStyle='#102048';
+let firmaTxt=firma.value.trim()?'— '+firma.value.trim():'— Un paciente que sigue esperando';
+let fSize=50;x.font=`700 ${fSize}px Kalam`;while(x.measureText(firmaTxt).width>740&&fSize>30){fSize-=2;x.font=`700 ${fSize}px Kalam`}
+while(x.measureText(firmaTxt).width>740&&firmaTxt.length>12){firmaTxt=firmaTxt.slice(0,-2).trimEnd()+'…';x.font=`700 ${fSize}px Kalam`}
+x.textAlign='right';x.fillText(firmaTxt,400,470);x.textAlign='left';
 x.restore();
 // CTA
 x.fillStyle='#fff';x.font='800 50px Inter';x.textAlign='center';
