@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Observatorio de tutelas de salud</title>
+<meta name="claude:search" content="Observatorio de datos públicos sobre tutelas de salud y reclamos contra EPS en Colombia. Muestra cifras de la Defensoría y la Supersalud con barras: motivos de tutela, EPS con más reclamos por afiliado, departamentos y evolución de quejas. Diseño azul oscuro con barras.">
+<meta property="og:title" content="En Colombia se pone una tutela de salud cada 1,7 minutos">
+<meta property="og:description" content="Qué EPS recibe más reclamos, por qué se tutela y dónde. Datos de la Defensoría y la Supersalud.">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#F6F8FC,#0b1630);--ink:light-dark(#102048,#EAF1FF);--mut:light-dark(#4d5e86,#a9b9df);--card:light-dark(#fff,#13224a);--bar:#2864F5;--hot:#ff5c5c;--line:light-dark(#dbe4f7,#243663)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+.hero{background:#102048;color:#fff;padding:48px 18px 56px}
+.w{max-width:1100px;margin:0 auto}
+.hero p.k{color:#4898F8;font-weight:800;margin:0 0 10px}
+h1{font-weight:900;font-size:clamp(34px,6.5vw,56px);line-height:1.05;margin:0 0 18px;max-width:17ch}
+.hero .lead{font-size:18px;color:#c9d6f5;max-width:62ch;margin:0}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px;margin-top:30px}
+.fig{background:#1b3a8f;border-radius:16px;padding:18px}
+.fig b{display:block;font-size:clamp(30px,5vw,42px);font-weight:900;line-height:1.1}
+.fig span{color:#c9d6f5;font-size:14px}
+section{padding:44px 18px 8px}
+h2{font-size:clamp(24px,3.6vw,32px);line-height:1.15;margin:0 0 6px;font-weight:900}
+.src{color:var(--mut);font-size:13px;margin:0 0 18px}
+.bars{background:var(--card);border-radius:18px;padding:18px;display:grid;gap:12px}
+.r{display:grid;grid-template-columns:minmax(0,10em) minmax(0,1fr) 5.5em;gap:10px;align-items:center;font-size:15px}
+.t{height:26px;background:var(--line);border-radius:8px;overflow:hidden}
+.t i{display:block;height:100%;background:var(--bar);border-radius:8px}
+.r.hot .t i{background:var(--hot)}
+.r .v{text-align:right;font-weight:800;font-variant-numeric:tabular-nums}
+@media(max-width:560px){.r{grid-template-columns:minmax(0,1fr) 5em}.r .t{grid-column:1/-1;grid-row:2}}
+.cta{background:#2864F5;color:#fff;margin-top:48px;padding:40px 18px}
+.cta h2{color:#fff}
+.cta a.b{display:inline-block;background:#25D366;color:#063b1e;font-weight:900;font-size:20px;padding:16px 22px;border-radius:14px;text-decoration:none;margin:10px 10px 0 0}
+.cta a.l{display:inline-block;background:#fff;color:#102048;font-weight:800;padding:16px 22px;border-radius:14px;text-decoration:none;margin-top:10px}
+.fuentes{padding:36px 18px 50px;font-size:14px;color:var(--mut)}
+.fuentes a{color:inherit;overflow-wrap:anywhere}
+</style>
+</head>
+<body>
+<div class="hero"><div class="w">
+<p class="k">Observatorio de tutelas de salud · TutelApp</p>
+<h1>En Colombia se pone una tutela de salud cada 1,7 minutos</h1>
+<p class="lead">En 2025 se presentaron cerca de 312.500 tutelas para reclamar servicios de salud, 17,9 % más que en 2024. La causa número uno: citas con especialistas que no llegan.</p>
+<div class="figs">
+<div class="fig"><b>312.500</b><span>tutelas de salud en 2025</span></div>
+<div class="fig"><b>+17,9 %</b><span>frente a 2024</span></div>
+<div class="fig"><b>549.908</b><span>reclamos ante la Supersalud solo en el primer trimestre de 2026</span></div>
+</div>
+</div></div>
+
+<section><div class="w">
+<h2>Por qué se tutela: citas y medicamentos encabezan la lista</h2>
+<p class="src">Hechos invocados en tutelas de salud, 2025. Fuente: Defensoría del Pueblo.</p>
+<div class="bars" id="motivos"></div>
+</div></section>
+
+<section><div class="w">
+<h2>Las EPS con más reclamos por cada 10.000 afiliados</h2>
+<p class="src">Marzo de 2025 a febrero de 2026. Promedio nacional: 423 reclamos por cada 10.000 afiliados (en rojo, las que están por encima). Fuente: Supersalud.</p>
+<div class="bars" id="eps"></div>
+</div></section>
+
+<section><div class="w">
+<h2>Los reclamos no bajan: primer trimestre de cada año</h2>
+<p class="src">Reclamos ante la Supersalud entre enero y marzo. Fuente: Supersalud, analizado por El Tiempo.</p>
+<div class="bars" id="trend"></div>
+</div></section>
+
+<section><div class="w">
+<h2>Dónde se tutela más</h2>
+<p class="src">Tutelas de salud por departamento, 2025. Fuente: Defensoría del Pueblo.</p>
+<div class="bars" id="dep"></div>
+</div></section>
+
+<div class="cta"><div class="w">
+<h2>Si tu EPS no te cumple, tu tutela puede estar lista hoy</h2>
+<p>TutelApp arma tu tutela de salud por WhatsApp, sin filas y sin abogado. El PDF es gratis y, si quieres, te la radicamos por $29.000.</p>
+<a class="b" href="https://wa.me/573106386975?text=TUTELA">Escribe TUTELA al 310 638 6975</a>
+<a class="l" href="https://tutelapp.co">tutelapp.co</a>
+</div></div>
+
+<div class="fuentes"><div class="w">
+<b>Fuentes</b>
+<ul>
+<li>Defensoría del Pueblo, informe de tutelas 2025, vía <a href="https://consultorsalud.com/defensoria-alerta-por-aumento-de-tutelas-salud/">Consultorsalud, 23-abr-2026</a>.</li>
+<li>Supersalud, tasa de reclamos por EPS mar-2025 a feb-2026, vía <a href="https://www.portafolio.co/economia/gobierno/supersalud-revela-aumento-de-reclamos-y-expone-fallas-generalizadas-en-prestacion-de-servicios-492815">Portafolio, 27-abr-2026</a>.</li>
+<li>Supersalud, reclamos del primer trimestre 2024-2026, vía <a href="https://www.eltiempo.com/salud/datos-oficiales-muestran-que-las-intervenciones-de-la-supersalud-a-eps-no-frenaron-la-crisis-la-empeoraron-pqrd-estan-disparadas-y-en-cifras-record-3555797">El Tiempo, 14-may-2026</a>.</li>
+</ul>
+<p>Una tutela cada 1,7 minutos es un cálculo propio: 312.500 tutelas en los 525.600 minutos de un año.</p>
+</div></div>
+
+<script>
+{
+const motivos=[['Citas con especialistas',71455],['Medicamentos',63943],['Transporte y viáticos',57718],['Hospitalización',53317],['Tratamiento integral',47313],['Cirugías',44653]];
+const eps=[['Comfenalco Valle',653.04],['SOS',634.44],['Famisanar',590.22],['Capital Salud',580.88],['Compensar',498.14],['Salud Total',491.29],['Sura',477.61],['Savia Salud',453.72],['Sanitas',450.76],['Nueva EPS',442.13],['Capresoca',413.82],['Salud Mía',336.86],['Cajacopi',300.05],['Aliansalud',290.84],['Emssanar',285.06],['Coosalud',259.15],['Asmet Salud',224.71],['Mutual Ser',218.66]];
+const trend=[['2024',351724],['2025',519248],['2026',549908]];
+const dep=[['Antioquia',55705],['Valle del Cauca',27971],['Bogotá',26372]];
+const f=(n,d)=>n.toLocaleString('es-CO',{maximumFractionDigits:d||0});
+function bars(id,rows,dec,hot){const m=Math.max(...rows.map(r=>r[1]));document.getElementById(id).innerHTML=rows.map(([k,v])=>`<div class="r${hot&&v>hot?' hot':''}"><span>${k}</span><div class="t"><i style="width:${(v/m*100).toFixed(1)}%"></i></div><span class="v">${f(v,dec)}</span></div>`).join('')}
+bars('motivos',motivos);bars('eps',eps,0,423.35);bars('trend',trend);bars('dep',dep);
+}
+</script>
+</body></html>

@@ -6,7 +6,7 @@ from pathlib import Path
 
 from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import HTMLResponse, JSONResponse, RedirectResponse, Response
+from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, RedirectResponse, Response
 from fastapi.staticfiles import StaticFiles
 
 from app.api.admin import NoAuthRedirect
@@ -170,6 +170,8 @@ app.include_router(pagos_router)
 
 _LANDING_HTML = Path("app/templates/landing.html").read_text(encoding="utf-8")
 _PRIVACIDAD_HTML = Path("app/templates/privacidad.html").read_text(encoding="utf-8")
+_CARTA_HTML = Path("app/static/carta/index.html")
+_OBSERVATORIO_HTML = Path("app/static/observatorio/index.html")
 
 
 @app.get("/", response_class=HTMLResponse)
@@ -183,6 +185,18 @@ async def pagina_inicio(request: Request):
 @app.get("/privacidad", response_class=HTMLResponse)
 async def pagina_privacidad():
     return HTMLResponse(_PRIVACIDAD_HTML)
+
+
+@app.get("/carta")
+@app.get("/carta/")
+async def pagina_carta():
+    return FileResponse(_CARTA_HTML, media_type="text/html; charset=utf-8")
+
+
+@app.get("/observatorio")
+@app.get("/observatorio/")
+async def pagina_observatorio():
+    return FileResponse(_OBSERVATORIO_HTML, media_type="text/html; charset=utf-8")
 
 
 _GOOGLE_VERIFY_CONTENT = "google-site-verification: google06550146ee012678.html"
