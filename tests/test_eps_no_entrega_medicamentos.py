@@ -37,7 +37,11 @@ class TestEpsNoEntregaMedicamentos(unittest.TestCase):
     def test_pie_landing_enlaza_la_pagina(self):
         r = self.client.get("/")
         self.assertEqual(r.status_code, 200)
-        self.assertIn(f'href="{RUTA}"', r.text)
+        self.assertTrue(
+            f'href="{RUTA}"' in r.text
+            or f'href="https://tutelapp.co{RUTA}"' in r.text,
+            "falta enlace a la página en el pie",
+        )
         self.assertIn("La EPS no entrega medicamentos", r.text)
 
 

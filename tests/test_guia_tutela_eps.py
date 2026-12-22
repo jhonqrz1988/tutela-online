@@ -34,8 +34,16 @@ class TestGuiaTutelaEps(unittest.TestCase):
     def test_pie_landing_enlaza_guia_y_observatorio(self):
         r = self.client.get("/")
         self.assertEqual(r.status_code, 200)
-        self.assertIn(f'href="{GUIA}"', r.text)
-        self.assertIn('href="/observatorio/"', r.text)
+        self.assertTrue(
+            f'href="{GUIA}"' in r.text
+            or f'href="https://tutelapp.co{GUIA}"' in r.text,
+            "falta enlace a la guía en el pie",
+        )
+        self.assertTrue(
+            'href="/observatorio/"' in r.text
+            or 'href="https://tutelapp.co/observatorio/"' in r.text,
+            "falta enlace al observatorio en el pie",
+        )
 
 
 if __name__ == "__main__":

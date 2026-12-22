@@ -107,7 +107,7 @@ _CSP_LANDING = (
     "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; "
     "font-src 'self' https://fonts.gstatic.com; "
     "img-src 'self' data: https://www.facebook.com https://analytics.tiktok.com; "
-    "connect-src 'self' https://www.facebook.com https://connect.facebook.net https://analytics.tiktok.com; "
+    "connect-src 'self' https://www.facebook.com https://connect.facebook.net https://analytics.tiktok.com https://analytics-ipv6.tiktokw.us; "
     "frame-ancestors 'none'; base-uri 'self'"
 )
 _CSP_ADMIN = (

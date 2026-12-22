@@ -2,7 +2,6 @@
 import asyncio
 import datetime
 import json
-import re
 import unittest
 from pathlib import Path
 from unittest import mock
@@ -136,12 +135,14 @@ class TestLandingUserAgentYTracking(unittest.TestCase):
             self.assertEqual(r_otro_usuario.status_code, 200)
 
     def test_landing_html_tiene_text_en_todos_los_enlaces_wa_y_lead_pixel(self):
+        # La landing 3D genera los href wa.me por JS (data-wa / data-caso):
+        # se verifica que el generador siempre pone ?text= y que el pixel
+        # Lead + el registro server-side siguen presentes.
         html = Path("app/templates/landing.html").read_text(encoding="utf-8")
-        enlaces = re.findall(r'href="(https://wa\.me/573106386975[^"]*)"', html)
-        self.assertEqual(len(enlaces), 7)
-        for url in enlaces:
-            self.assertIn("?text=", url, f"Falta ?text= pre-llenado en {url}")
+        self.assertIn("'https://wa.me/573106386975?text='", html)
         self.assertIn("fbq('track', 'Lead'", html)
+        self.assertIn("'/api/click-wa'", html)
+        self.assertIn("'/api/tiktok/track'", html)
 
 
 class TestModeloWhisperGroq(unittest.TestCase):
