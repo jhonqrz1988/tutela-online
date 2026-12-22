@@ -170,6 +170,7 @@ app.include_router(pagos_router)
 
 _LANDING_HTML = Path("app/templates/landing.html").read_text(encoding="utf-8")
 _PRIVACIDAD_HTML = Path("app/templates/privacidad.html").read_text(encoding="utf-8")
+_GUIA_EPS_HTML = Path("app/templates/como_poner_tutela_eps.html").read_text(encoding="utf-8")
 _CARTA_HTML = Path("app/static/carta/index.html")
 _OBSERVATORIO_HTML = Path("app/static/observatorio/index.html")
 
@@ -185,6 +186,11 @@ async def pagina_inicio(request: Request):
 @app.get("/privacidad", response_class=HTMLResponse)
 async def pagina_privacidad():
     return HTMLResponse(_PRIVACIDAD_HTML)
+
+
+@app.get("/como-poner-una-tutela-a-la-eps", response_class=HTMLResponse)
+async def pagina_guia_tutela_eps():
+    return HTMLResponse(_GUIA_EPS_HTML)
 
 
 @app.get("/carta")
@@ -242,6 +248,10 @@ async def sitemap_xml():
         '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
         f"  <url><loc>{base}/</loc><lastmod>{hoy}</lastmod>"
         "<changefreq>weekly</changefreq><priority>1.0</priority></url>\n"
+        f"  <url><loc>{base}/como-poner-una-tutela-a-la-eps</loc><lastmod>{hoy}</lastmod>"
+        "<changefreq>monthly</changefreq><priority>0.7</priority></url>\n"
+        f"  <url><loc>{base}/observatorio/</loc><lastmod>{hoy}</lastmod>"
+        "<changefreq>monthly</changefreq><priority>0.5</priority></url>\n"
         f"  <url><loc>{base}/privacidad</loc><lastmod>{hoy}</lastmod>"
         "<changefreq>monthly</changefreq><priority>0.3</priority></url>\n"
         "</urlset>\n"
