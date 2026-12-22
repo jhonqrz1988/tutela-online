@@ -171,6 +171,7 @@ app.include_router(pagos_router)
 _LANDING_HTML = Path("app/templates/landing.html").read_text(encoding="utf-8")
 _PRIVACIDAD_HTML = Path("app/templates/privacidad.html").read_text(encoding="utf-8")
 _GUIA_EPS_HTML = Path("app/templates/como_poner_tutela_eps.html").read_text(encoding="utf-8")
+_EPS_MEDICAMENTOS_HTML = Path("app/templates/eps_no_entrega_medicamentos.html").read_text(encoding="utf-8")
 _CARTA_HTML = Path("app/static/carta/index.html")
 _OBSERVATORIO_HTML = Path("app/static/observatorio/index.html")
 
@@ -191,6 +192,17 @@ async def pagina_privacidad():
 @app.get("/como-poner-una-tutela-a-la-eps", response_class=HTMLResponse)
 async def pagina_guia_tutela_eps():
     return HTMLResponse(_GUIA_EPS_HTML)
+
+
+@app.get("/eps-no-entrega-medicamentos", response_class=HTMLResponse)
+async def pagina_eps_no_entrega_medicamentos():
+    return HTMLResponse(_EPS_MEDICAMENTOS_HTML)
+
+
+@app.get("/eps-no-entrega-medicamentos/", include_in_schema=False)
+async def pagina_eps_no_entrega_medicamentos_slash():
+    # La URL canónica no lleva slash final: redirigir permanente (301).
+    return RedirectResponse("/eps-no-entrega-medicamentos", status_code=301)
 
 
 @app.get("/carta")
@@ -249,6 +261,8 @@ async def sitemap_xml():
         f"  <url><loc>{base}/</loc><lastmod>{hoy}</lastmod>"
         "<changefreq>weekly</changefreq><priority>1.0</priority></url>\n"
         f"  <url><loc>{base}/como-poner-una-tutela-a-la-eps</loc><lastmod>{hoy}</lastmod>"
+        "<changefreq>monthly</changefreq><priority>0.7</priority></url>\n"
+        f"  <url><loc>{base}/eps-no-entrega-medicamentos</loc><lastmod>{hoy}</lastmod>"
         "<changefreq>monthly</changefreq><priority>0.7</priority></url>\n"
         f"  <url><loc>{base}/observatorio/</loc><lastmod>{hoy}</lastmod>"
         "<changefreq>monthly</changefreq><priority>0.5</priority></url>\n"

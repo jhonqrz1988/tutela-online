@@ -26,6 +26,7 @@ class TestSEO(unittest.TestCase):
         self.assertIn(f"<loc>{self.base}/</loc>", r.text)
         self.assertIn(f"<loc>{self.base}/privacidad</loc>", r.text)
         self.assertIn(f"<loc>{self.base}/como-poner-una-tutela-a-la-eps</loc>", r.text)
+        self.assertIn(f"<loc>{self.base}/eps-no-entrega-medicamentos</loc>", r.text)
         self.assertIn(f"<loc>{self.base}/observatorio/</loc>", r.text)
 
     def test_landing_open_graph_y_twitter(self):
