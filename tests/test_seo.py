@@ -42,6 +42,15 @@ class TestSEO(unittest.TestCase):
         self.assertIn('"@type": "LegalService"', r.text)
         self.assertIn('"@type": "FAQPage"', r.text)
 
+    def test_meta_google_site_verification_en_inicio(self):
+        # Fija: no borrar (verificación de Google Search Console del inicio).
+        r = self.client.get("/")
+        self.assertIn(
+            '<meta name="google-site-verification" '
+            'content="P3uZYnRQHHlmkXL3Ydkv355cHY_uq2Q4DZk1s3-Lkvo">',
+            r.text,
+        )
+
     def test_google_site_verification(self):
         r = self.client.get("/google06550146ee012678.html")
         self.assertEqual(r.status_code, 200)
